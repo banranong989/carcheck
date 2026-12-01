@@ -1420,7 +1420,7 @@
       <h2>การซิงค์ข้อมูลอัตโนมัติสำหรับใช้งานร่วมกันหลายคน</h2>
       <p>ระบบเชื่อมต่อกับฐานข้อมูล Firebase Realtime Database (<code>skmranong-6e1c7</code>) เพื่อให้ผู้ตรวจและผู้อำนวยการใช้อุปกรณ์คนละเครื่องและอัพเดทข้อมูลถึงกันอัตโนมัติทุกๆ 4 วินาที</p>
       <div class="sync-form-row">
-        <input type="url" id="remoteSyncUrlInput" value="about:invalid#zPythonSafez" placeholder="about:invalid#zPythonSafez">
+        <input type="url" id="remoteSyncUrlInput" value="https://skmranong-6e1c7-default-rtdb.asia-southeast1.firebasedatabase.app/ranong_inspections" placeholder="https://skmranong-6e1c7-default-rtdb.asia-southeast1.firebasedatabase.app/ranong_inspections">
         <button type="button" id="saveSyncUrlBtn" class="btn btn-primary btn-sm">บันทึกและเชื่อมต่อ</button>
         <button type="button" id="clearSyncUrlBtn" class="btn btn-secondary btn-sm">ใช้เฉพาะในเครื่อง</button>
       </div>
@@ -1508,9 +1508,30 @@
         }
       };
 
+      function normalizeSyncUrl(rawUrl) {
+        const trimmed = (rawUrl || "").trim();
+        if (!trimmed || trimmed.indexOf("about:invalid") === 0 || trimmed.indexOf("zPythonSafez") !== -1) {
+          return "";
+        }
+        try {
+          const parsed = new URL(trimmed);
+          if (/\.firebasedatabase\.app$/i.test(parsed.hostname) || /\.firebaseio\.com$/i.test(parsed.hostname)) {
+            let pathname = parsed.pathname.replace(/\/+$/, "");
+            if (!pathname) {
+              pathname = "/ranong_inspections.json";
+            } else if (!/\.json$/i.test(pathname)) {
+              pathname = pathname + ".json";
+            }
+            parsed.pathname = pathname;
+            return parsed.toString();
+          }
+        } catch (e) {}
+        return trimmed;
+      }
+
       const STORAGE_KEY = "skm_ranong_vehicle_inspections_v1";
       const REMOTE_URL_KEY = "skm_ranong_remote_sync_url_v1";
-      const DEFAULT_REMOTE_URL = "about:invalid#zPythonSafez";
+      const DEFAULT_REMOTE_URL = normalizeSyncUrl("https://skmranong-6e1c7-default-rtdb.asia-southeast1.firebasedatabase.app/ranong_inspections");
 
       let records = [];
       let remoteSyncUrl = DEFAULT_REMOTE_URL;
@@ -1803,8 +1824,10 @@
             }
           }
           const savedUrl = localStorage.getItem(REMOTE_URL_KEY);
-          if (savedUrl !== null) {
-            remoteSyncUrl = savedUrl || DEFAULT_REMOTE_URL;
+          if (savedUrl === "") {
+            remoteSyncUrl = "";
+          } else if (savedUrl !== null) {
+            remoteSyncUrl = normalizeSyncUrl(savedUrl) || DEFAULT_REMOTE_URL;
           } else {
             remoteSyncUrl = DEFAULT_REMOTE_URL;
           }
@@ -2458,8 +2481,9 @@
       });
 
       saveSyncUrlBtn.addEventListener("click", function () {
-        const url = remoteSyncUrlInput.value.trim();
+        const url = normalizeSyncUrl(remoteSyncUrlInput.value);
         remoteSyncUrl = url;
+        remoteSyncUrlInput.value = url;
         try {
           if (url) {
             localStorage.setItem(REMOTE_URL_KEY, url);
