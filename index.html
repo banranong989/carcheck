@@ -1,0 +1,2501 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>แบบตรวจเช็ครถยนต์และรถจักรยานยนต์ สคม.ระนอง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #d8dee9;
+      --border-strong: #b8c2d1;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --brand: #0f4c81;
+      --brand-hover: #0c3d68;
+      --brand-soft: #e8f1f8;
+      --brand-ink: #ffffff;
+      --accent: #0284c7;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --zone-pending-bg: #fffbeb;
+      --zone-pending-header: #fef3c7;
+      --zone-pending-border: #f59e0b;
+      --zone-pending-ink: #92400e;
+      --zone-pending-row: #fffdf7;
+      --zone-pending-row-hover: #fef3c7;
+      --zone-done-bg: #f0fdf4;
+      --zone-done-header: #dcfce7;
+      --zone-done-border: #16a34a;
+      --zone-done-ink: #166534;
+      --zone-done-row: #f6fef9;
+      --zone-done-row-hover: #dcfce7;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font: "Sarabun", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.55;
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .app-header {
+      background: #eb288f;
+      color: var(--brand-ink);
+      padding: var(--space-4) var(--space-6);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .header-titles h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .header-titles p {
+      margin: 2px 0 0;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .app-footer {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 var(--space-6) var(--space-6);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-3);
+    }
+
+    .sync-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .sync-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #4ade80;
+      display: inline-block;
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
+    }
+
+    .sync-dot.syncing {
+      background: #facc15;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.25);
+    }
+
+    .sync-dot.error {
+      background: #f87171;
+      box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.25);
+    }
+
+    .btn-sync-config {
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-sync-config:hover {
+      background: var(--brand-soft);
+    }
+
+    .btn-sync-config:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: var(--space-6);
+    }
+
+    .sync-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-4) var(--space-6);
+      margin-bottom: var(--space-6);
+      box-shadow: var(--shadow);
+      display: none;
+    }
+
+    .sync-panel.open {
+      display: block;
+    }
+
+    .sync-panel h2 {
+      margin: 0 0 var(--space-2);
+      font-size: 16px;
+      color: var(--brand);
+    }
+
+    .sync-panel p {
+      margin: 0 0 var(--space-3);
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .sync-form-row {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .sync-form-row input {
+      flex: 1 1 320px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: var(--space-2);
+      margin-bottom: var(--space-6);
+      border-bottom: 2px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      font: inherit;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 10px 20px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+      background: rgba(15, 76, 129, 0.05);
+    }
+
+    .tab-btn.active {
+      color: var(--brand);
+      border-bottom-color: var(--brand);
+      background: var(--surface);
+    }
+
+    .tab-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .paper-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: var(--space-6);
+    }
+
+    .form-doc-header {
+      text-align: center;
+      margin-bottom: var(--space-6);
+      padding-bottom: var(--space-4);
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .form-doc-header h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .form-doc-header p {
+      margin: 4px 0 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+      background: var(--surface-alt);
+      padding: var(--space-4);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    label.field-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .req-star {
+      color: var(--danger);
+      margin-left: 2px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    input[type="number"],
+    input[type="url"],
+    select,
+    textarea {
+      font: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 8px 12px;
+      width: 100%;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.15);
+    }
+
+    input[aria-invalid="true"],
+    select[aria-invalid="true"],
+    textarea[aria-invalid="true"] {
+      border-color: var(--danger);
+    }
+
+    .field-error {
+      font-size: 13px;
+      color: var(--danger);
+      min-height: 18px;
+      display: none;
+    }
+
+    .field-error.visible {
+      display: block;
+    }
+
+    .inline-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+      align-items: center;
+      padding-top: 4px;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 500;
+      user-select: none;
+    }
+
+    .check-label input[type="radio"],
+    .check-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--brand);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .custom-item-label-wrap {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .custom-item-label-wrap .custom-item-label {
+      flex: 1;
+      min-width: 0;
+    }
+    .btn-remove-custom {
+      border: 1px solid var(--danger);
+      background: transparent;
+      color: var(--danger);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font: inherit;
+      font-size: 0.85em;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .checklist-table tr.add-custom-row td {
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+    .custom-plate-wrapper {
+      margin-top: var(--space-2);
+      display: none;
+    }
+
+    .custom-plate-wrapper.visible {
+      display: block;
+    }
+
+    /* Inspection Table */
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--ink);
+      border-radius: 6px;
+      margin-bottom: var(--space-6);
+    }
+
+    .checklist-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      background: var(--surface);
+    }
+
+    .checklist-table th,
+    .checklist-table td {
+      border: 1px solid var(--border-strong);
+      padding: 10px 12px;
+      vertical-align: middle;
+    }
+
+    .checklist-table thead th {
+      background: var(--brand-soft);
+      color: var(--ink);
+      font-weight: 700;
+      text-align: center;
+      font-size: 15px;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .checklist-table thead th.col-item {
+      width: 44%;
+    }
+
+    .checklist-table thead th.col-status {
+      width: 11%;
+    }
+
+    .checklist-table thead th.col-detail {
+      width: 34%;
+    }
+
+    .checklist-table tr.category-row td {
+      background: #eef2f6;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    .checklist-table tbody tr.item-row:hover {
+      background: #f8fafc;
+    }
+
+    .checklist-table td.status-cell {
+      text-align: center;
+    }
+
+    .status-radio-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .status-radio-label input[type="radio"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--brand);
+      cursor: pointer;
+    }
+
+    .detail-input {
+      padding: 6px 10px !important;
+      font-size: 14px !important;
+    }
+
+    /* Summary Box */
+    .summary-section {
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: var(--space-4);
+      margin-bottom: var(--space-6);
+      background: var(--surface-alt);
+    }
+
+    .summary-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+
+    .summary-title {
+      font-weight: 700;
+      font-size: 16px;
+      min-width: 120px;
+    }
+
+    /* Director Final Acknowledgment Box */
+    .director-section {
+      border: 2px solid var(--brand);
+      border-radius: 8px;
+      padding: var(--space-4) var(--space-6);
+      margin-bottom: var(--space-6);
+      background: #f4f9fd;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .director-section.zone-pending-box {
+      border-color: var(--zone-pending-border);
+      background: var(--zone-pending-bg);
+    }
+
+    .director-section.zone-pending-box .director-header h3 {
+      color: var(--zone-pending-ink);
+    }
+
+    .director-section.zone-done-box {
+      border-color: var(--zone-done-border);
+      background: var(--zone-done-bg);
+    }
+
+    .director-section.zone-done-box .director-header h3 {
+      color: var(--zone-done-ink);
+    }
+
+    .director-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-bottom: var(--space-3);
+      padding-bottom: var(--space-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .director-header h3 {
+      margin: 0;
+      font-size: 17px;
+      color: var(--brand);
+      font-weight: 700;
+    }
+
+    .director-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--space-4);
+      margin-top: var(--space-3);
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font: inherit;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    /* Records List & Color-Zone Separation */
+    .records-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-6);
+    }
+
+    .records-zones {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    .ack-zone {
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      border: 2px solid var(--border);
+    }
+
+    .ack-zone-pending {
+      background: var(--zone-pending-bg);
+      border-color: var(--zone-pending-border);
+    }
+
+    .ack-zone-done {
+      background: var(--zone-done-bg);
+      border-color: var(--zone-done-border);
+    }
+
+    .ack-zone-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: 12px var(--space-4);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .ack-zone-pending .ack-zone-header {
+      background: var(--zone-pending-header);
+      color: var(--zone-pending-ink);
+    }
+
+    .ack-zone-done .ack-zone-header {
+      background: var(--zone-done-header);
+      color: var(--zone-done-ink);
+    }
+
+    .ack-zone-indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .ack-zone-pending .ack-zone-indicator {
+      background: var(--zone-pending-border);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+
+    .ack-zone-done .ack-zone-indicator {
+      background: var(--zone-done-border);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25);
+    }
+
+    .ack-zone-header h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .records-table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .ack-zone .records-table-wrap {
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      background: transparent;
+    }
+
+    .records-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+
+    .records-table th,
+    .records-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .records-table thead th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .ack-zone-pending .records-table thead th {
+      background: #fff7d6;
+      color: var(--zone-pending-ink);
+      border-bottom-color: #fcd34d;
+    }
+
+    .ack-zone-done .records-table thead th {
+      background: #e6faee;
+      color: var(--zone-done-ink);
+      border-bottom-color: #86efac;
+    }
+
+    .ack-zone-pending .records-table tbody tr {
+      background: var(--zone-pending-row);
+      border-left: 4px solid var(--zone-pending-border);
+    }
+
+    .ack-zone-pending .records-table tbody tr:hover {
+      background: var(--zone-pending-row-hover);
+    }
+
+    .ack-zone-pending .records-table td {
+      border-bottom-color: #fde68a;
+    }
+
+    .ack-zone-done .records-table tbody tr {
+      background: var(--zone-done-row);
+      border-left: 4px solid var(--zone-done-border);
+    }
+
+    .ack-zone-done .records-table tbody tr:hover {
+      background: var(--zone-done-row-hover);
+    }
+
+    .ack-zone-done .records-table td {
+      border-bottom-color: #bbf7d0;
+    }
+
+    .zone-empty-state {
+      padding: var(--space-6) var(--space-4);
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .pill-ready {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .pill-watch {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .pill-repair {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .pill-pending {
+      background: var(--warn-bg);
+      color: var(--zone-pending-ink);
+      border: 1px solid #fcd34d;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: var(--space-8) var(--space-4);
+      color: var(--muted);
+    }
+
+    .empty-state h3 {
+      margin: 0 0 var(--space-2);
+      color: var(--ink);
+      font-size: 18px;
+    }
+
+    .empty-state p {
+      margin: 0 0 var(--space-4);
+      font-size: 14px;
+    }
+
+    /* Modal for viewing/acknowledging a saved form */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      max-width: 900px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: var(--space-6);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: var(--space-3);
+      }
+      .paper-card {
+        padding: var(--space-3);
+      }
+      .checklist-table {
+        min-width: 0;
+        display: block;
+      }
+      .checklist-table thead {
+        display: none;
+      }
+      .checklist-table tbody,
+      .checklist-table tr,
+      .checklist-table td {
+        display: block;
+        width: 100%;
+      }
+      .checklist-table tr.category-row td {
+        background: var(--brand-soft);
+        border-top: 2px solid var(--brand);
+        font-size: 15px;
+        padding: 10px 12px;
+      }
+      .checklist-table tr.item-row {
+        border-bottom: 1px solid var(--border-strong);
+        padding: 10px 8px;
+      }
+      .checklist-table tr.item-row td {
+        border: none;
+        padding: 4px 6px;
+        text-align: left;
+      }
+      .checklist-table tr.item-row td:first-child {
+        font-weight: 600;
+        color: var(--ink);
+        margin-bottom: 4px;
+      }
+      .checklist-table td.status-cell {
+        display: inline-block;
+        width: auto;
+        margin-right: 16px;
+        text-align: left;
+      }
+      .status-radio-label {
+        width: auto;
+        justify-content: flex-start;
+        gap: 6px;
+      }
+      .status-radio-label::after {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--ink);
+      }
+      .status-radio-label[data-status-label]::after {
+        content: attr(data-status-label);
+      }
+      .records-table {
+        min-width: 0;
+      }
+      .records-table thead {
+        display: none;
+      }
+      .records-table tbody,
+      .records-table tr,
+      .records-table td {
+        display: block;
+        width: 100%;
+      }
+      .records-table tr {
+        border-bottom: 2px solid var(--border-strong);
+        padding: 10px 12px;
+      }
+      .records-table td {
+        border: none;
+        padding: 4px 0;
+      }
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 8mm 10mm;
+    }
+
+    @media print {
+      html,
+      body {
+        width: 210mm;
+        height: 297mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        font-size: 12px !important;
+        line-height: 1.3 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .app-header,
+      .container,
+      .app-footer,
+      .modal-header {
+        display: none !important;
+      }
+      .modal-backdrop {
+        position: static !important;
+        display: block !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .modal-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      #modalBodyContent .form-doc-header {
+        margin-bottom: 8px !important;
+        padding-bottom: 6px !important;
+      }
+      #modalBodyContent .form-doc-header h2 {
+        font-size: 16px !important;
+      }
+      #modalBodyContent .form-doc-header p {
+        font-size: 13px !important;
+        margin-top: 2px !important;
+      }
+      #modalBodyContent .meta-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 4px 12px !important;
+        padding: 8px 10px !important;
+        margin-bottom: 8px !important;
+        font-size: 12px !important;
+      }
+      #modalBodyContent .table-wrapper {
+        margin-bottom: 8px !important;
+        overflow: visible !important;
+      }
+      #modalBodyContent .checklist-table {
+        display: table !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        border-collapse: collapse !important;
+      }
+      #modalBodyContent .checklist-table thead {
+        display: table-header-group !important;
+      }
+      #modalBodyContent .checklist-table tbody {
+        display: table-row-group !important;
+      }
+      #modalBodyContent .checklist-table tr {
+        display: table-row !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      #modalBodyContent .checklist-table th,
+      #modalBodyContent .checklist-table td {
+        display: table-cell !important;
+        width: auto !important;
+        padding: 3px 8px !important;
+        font-size: 12px !important;
+        border: 1px solid var(--border-strong) !important;
+      }
+      #modalBodyContent .checklist-table td.status-cell {
+        text-align: center !important;
+        margin: 0 !important;
+      }
+      #modalBodyContent .checklist-table tr.category-row td {
+        padding: 4px 8px !important;
+        font-size: 12px !important;
+      }
+      #modalBodyContent .director-section {
+        padding: 8px 12px !important;
+        margin-bottom: 0 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      #modalBodyContent .director-header {
+        margin-bottom: 6px !important;
+        padding-bottom: 4px !important;
+      }
+      #modalBodyContent .director-header h3 {
+        font-size: 13px !important;
+      }
+      #modalBodyContent .director-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 4px 12px !important;
+        margin-top: 4px !important;
+        font-size: 12px !important;
+      }
+    }
+  </style>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+<body>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-titles">
+        <h1>แบบตรวจเช็ครถยนต์และรถจักรยานยนต์ สคม.ระนอง</h1>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" role="tablist">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" id="tabFormBtn" data-target="formView">
+        กรอกแบบตรวจเช็ค
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" id="tabRecordsBtn" data-target="recordsView">
+        รายการบันทึกและผู้อำนวยการรับทราบ
+      </button>
+    </nav>
+
+    <!-- VIEW 1: INSPECTION FORM (Inspector Entry) -->
+    <section id="formView" class="view-section active" role="tabpanel" aria-labelledby="tabFormBtn">
+      <form id="inspectionForm" class="paper-card" novalidate>
+        <input type="hidden" id="editingRecordId" value="">
+
+        <div class="form-doc-header">
+          <h2>แบบตรวจเช็ครถยนต์และรถจักรยานยนต์ สคม.ระนอง</h2>
+          <p>(สำหรับตรวจสอบความพร้อมก่อนใช้งานประจำสัปดาห์)</p>
+        </div>
+
+        <!-- Top Metadata Fields -->
+        <div class="meta-grid">
+          <div class="field-group">
+            <label class="field-label" for="inspectorInput">ผู้ตรวจ <span class="req-star">*</span></label>
+            <input type="text" id="inspectorInput" required placeholder="ระบุชื่อ-นามสกุลผู้ตรวจ">
+            <div class="field-error" id="inspectorError">กรุณาระบุชื่อผู้ตรวจ</div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="inspectDateInput">วันที่ตรวจ <span class="req-star">*</span></label>
+            <input type="date" id="inspectDateInput" required>
+            <div class="field-error" id="inspectDateError">กรุณาระบุวันที่ตรวจ</div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="inspectTimeInput">เวลา (น.) <span class="req-star">*</span></label>
+            <input type="time" id="inspectTimeInput" required>
+            <div class="field-error" id="inspectTimeError">กรุณาระบุเวลาที่ตรวจ</div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="vehicleSelect">ทะเบียนรถ / รายการ <span class="req-star">*</span></label>
+            <select id="vehicleSelect" required>
+              <option value="">-- เลือกรายการหรือทะเบียนรถ --</option>
+              <option value="รถยนต์ทะเบียน กค 1283 รน.">รถยนต์ทะเบียน กค 1283 รน.</option>
+              <option value="รถยนต์ทะเบียน กค 994 รน.">รถยนต์ทะเบียน กค 994 รน.</option>
+              <option value="รถบรรทุก 6 ล้อทะเบียน 80-5411 รน.">รถบรรทุก 6 ล้อทะเบียน 80-5411 รน.</option>
+              <option value="รถยนต์ทะเบียน นข 517 รน.">รถยนต์ทะเบียน นข 517 รน.</option>
+              <option value="CUSTOM">กรอกเลขด้วยตนเอง...</option>
+            </select>
+            <div id="customPlateWrapper" class="custom-plate-wrapper">
+              <label class="field-label" for="customPlateInput">ระบุเลขทะเบียน / ชื่อรายการด้วยตนเอง <span class="req-star">*</span></label>
+              <input type="text" id="customPlateInput" placeholder="เช่น กข 1234 รน.">
+            </div>
+            <div class="field-error" id="vehicleError">กรุณาเลือกหรือกรอกทะเบียนรถ</div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="mileageInput">เลขไมล์</label>
+            <input type="text" id="mileageInput" inputmode="numeric" placeholder="ระบุเลขไมล์ (ถ้ามี)">
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">ประเภท <span class="req-star">*</span></span>
+            <div class="inline-options" role="radiogroup" aria-label="ประเภท">
+              <label class="check-label">
+                <input type="radio" name="vehicleType" value="รถยนต์" checked>
+                <span>รถยนต์</span>
+              </label>
+              <label class="check-label">
+                <input type="radio" name="vehicleType" value="รถจักรยานยนต์">
+                <span>รถจักรยานยนต์</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field-group" id="vehicleBrandGroup">
+            <label class="field-label" for="vehicleBrandSelect" id="vehicleBrandLabel">ยี่ห้อรถยนต์</label>
+            <select id="vehicleBrandSelect">
+              <option value="">-- เลือกยี่ห้อรถยนต์ --</option>
+              <option value="Toyota">1. Toyota</option>
+              <option value="Mazda">2. Mazda</option>
+              <option value="Mitsubishi">3. Mitsubishi</option>
+              <option value="Hino">4. Hino</option>
+              <option value="Honda">5. Honda</option>
+              <option value="CUSTOM">6. กรอกด้วยตนเอง...</option>
+            </select>
+            <div id="customBrandWrapper" class="custom-plate-wrapper">
+              <label class="field-label" for="customBrandInput" id="customBrandLabel">ระบุยี่ห้อรถยนต์ด้วยตนเอง</label>
+              <input type="text" id="customBrandInput" placeholder="เช่น Isuzu, Nissan">
+            </div>
+          </div>
+        </div>
+
+        <!-- Checklist Table -->
+        <div class="table-wrapper">
+          <table class="checklist-table">
+            <thead>
+              <tr>
+                <th class="col-item">รายการตรวจสอบ</th>
+                <th class="col-status">ปกติ</th>
+                <th class="col-status">ไม่ปกติ</th>
+                <th class="col-detail">รายละเอียด</th>
+              </tr>
+            </thead>
+            <tbody id="checklistTbody">
+              <tr class="category-row"><td colspan="4">1. ตรวจรอบคันและสภาพภายนอกรถ</td></tr>
+              <tr class="item-row">
+                <td>-รอยรั่วซึมของน้ำมันเครื่อง/น้ำยาหล่อเย็นใต้รถ</td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ปกติ" aria-label="-รอยรั่วซึมของน้ำมันเครื่อง/น้ำยาหล่อเย็นใต้รถ ปกติ"><input type="radio" name="chk_ext_leak" value="ปกติ" checked></label></td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ไม่ปกติ" aria-label="-รอยรั่วซึมของน้ำมันเครื่อง/น้ำยาหล่อเย็นใต้รถ ไม่ปกติ"><input type="radio" name="chk_ext_leak" value="ไม่ปกติ"></label></td>
+                <td><input type="text" class="detail-input" id="detail_ext_leak" placeholder="ระบุรายละเอียด (ถ้ามี)"></td>
+              </tr>
+              <tr class="item-row">
+                <td>-กระจกและไฟส่องสว่าง</td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ปกติ" aria-label="-กระจกและไฟส่องสว่าง ปกติ"><input type="radio" name="chk_ext_glass_light" value="ปกติ" checked></label></td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ไม่ปกติ" aria-label="-กระจกและไฟส่องสว่าง ไม่ปกติ"><input type="radio" name="chk_ext_glass_light" value="ไม่ปกติ"></label></td>
+                <td><input type="text" class="detail-input" id="detail_ext_glass_light" placeholder="ระบุรายละเอียด (ถ้ามี)"></td>
+              </tr>
+              <tr class="item-row">
+                <td>-ใบปัดน้ำฝนและน้ำฉีดกระจก</td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ปกติ" aria-label="-ใบปัดน้ำฝนและน้ำฉีดกระจก ปกติ"><input type="radio" name="chk_ext_wiper" value="ปกติ" checked></label></td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ไม่ปกติ" aria-label="-ใบปัดน้ำฝนและน้ำฉีดกระจก ไม่ปกติ"><input type="radio" name="chk_ext_wiper" value="ไม่ปกติ"></label></td>
+                <td><input type="text" class="detail-input" id="detail_ext_wiper" placeholder="ระบุรายละเอียด (ถ้ามี)"></td>
+              </tr>
+              <tr class="category-row"><td colspan="4">2. ยางและล้อ</td></tr>
+              <tr class="item-row">
+                <td>-ลมยาง</td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ปกติ" aria-label="-ลมยาง ปกติ"><input type="radio" name="chk_tire_pressure" value="ปกติ" checked></label></td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ไม่ปกติ" aria-label="-ลมยาง ไม่ปกติ"><input type="radio" name="chk_tire_pressure" value="ไม่ปกติ"></label></td>
+                <td><input type="text" class="detail-input" id="detail_tire_pressure" placeholder="ระบุรายละเอียด (ถ้ามี)"></td>
+              </tr>
+              <tr class="item-row">
+                <td>-ตะปูหรือสิ่งแปลกปลอมตำยาง</td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ปกติ" aria-label="-ตะปูหรือสิ่งแปลกปลอมตำยาง ปกติ"><input type="radio" name="chk_tire_nail" value="ปกติ" checked></label></td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ไม่ปกติ" aria-label="-ตะปูหรือสิ่งแปลกปลอมตำยาง ไม่ปกติ"><input type="radio" name="chk_tire_nail" value="ไม่ปกติ"></label></td>
+                <td><input type="text" class="detail-input" id="detail_tire_nail" placeholder="ระบุรายละเอียด (ถ้ามี)"></td>
+              </tr>
+              <tr class="item-row">
+                <td>-ยางอะไหล่/อุปกรณ์เปลี่ยนยาง</td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ปกติ" aria-label="-ยางอะไหล่/อุปกรณ์เปลี่ยนยาง ปกติ"><input type="radio" name="chk_tire_spare" value="ปกติ" checked></label></td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ไม่ปกติ" aria-label="-ยางอะไหล่/อุปกรณ์เปลี่ยนยาง ไม่ปกติ"><input type="radio" name="chk_tire_spare" value="ไม่ปกติ"></label></td>
+                <td><input type="text" class="detail-input" id="detail_tire_spare" placeholder="ระบุรายละเอียด (ถ้ามี)"></td>
+              </tr>
+              <tr class="item-row">
+                <td>-รถจักรยานยนต์ โซ่/สายพาน</td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ปกติ" aria-label="-รถจักรยานยนต์ โซ่/สายพาน ปกติ"><input type="radio" name="chk_tire_chain" value="ปกติ" checked></label></td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ไม่ปกติ" aria-label="-รถจักรยานยนต์ โซ่/สายพาน ไม่ปกติ"><input type="radio" name="chk_tire_chain" value="ไม่ปกติ"></label></td>
+                <td><input type="text" class="detail-input" id="detail_tire_chain" placeholder="ระบุรายละเอียด (ถ้ามี)"></td>
+              </tr>
+              <tr class="category-row"><td colspan="4">3. ห้องเครื่องและของเหลว</td></tr>
+              <tr class="item-row">
+                <td>-ระดับน้ำมันเครื่องอยู่ในเกณฑ์</td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ปกติ" aria-label="-ระดับน้ำมันเครื่องอยู่ในเกณฑ์ ปกติ"><input type="radio" name="chk_eng_oil" value="ปกติ" checked></label></td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ไม่ปกติ" aria-label="-ระดับน้ำมันเครื่องอยู่ในเกณฑ์ ไม่ปกติ"><input type="radio" name="chk_eng_oil" value="ไม่ปกติ"></label></td>
+                <td><input type="text" class="detail-input" id="detail_eng_oil" placeholder="ระบุรายละเอียด (ถ้ามี)"></td>
+              </tr>
+              <tr class="item-row">
+                <td>-ระดับน้ำหล่อเย็นอยู่ในเกณฑ์</td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ปกติ" aria-label="-ระดับน้ำหล่อเย็นอยู่ในเกณฑ์ ปกติ"><input type="radio" name="chk_eng_coolant" value="ปกติ" checked></label></td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ไม่ปกติ" aria-label="-ระดับน้ำหล่อเย็นอยู่ในเกณฑ์ ไม่ปกติ"><input type="radio" name="chk_eng_coolant" value="ไม่ปกติ"></label></td>
+                <td><input type="text" class="detail-input" id="detail_eng_coolant" placeholder="ระบุรายละเอียด (ถ้ามี)"></td>
+              </tr>
+              <tr class="item-row">
+                <td>-ระดับน้ำมันเบรกอยู่ในเกณฑ์</td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ปกติ" aria-label="-ระดับน้ำมันเบรกอยู่ในเกณฑ์ ปกติ"><input type="radio" name="chk_eng_brake_fluid" value="ปกติ" checked></label></td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ไม่ปกติ" aria-label="-ระดับน้ำมันเบรกอยู่ในเกณฑ์ ไม่ปกติ"><input type="radio" name="chk_eng_brake_fluid" value="ไม่ปกติ"></label></td>
+                <td><input type="text" class="detail-input" id="detail_eng_brake_fluid" placeholder="ระบุรายละเอียด (ถ้ามี)"></td>
+              </tr>
+              <tr class="category-row"><td colspan="4">4. ระบบไฟและสัญญาน</td></tr>
+              <tr class="item-row">
+                <td>-ไฟหน้า/ไฟหรี่/ไฟท้าย</td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ปกติ" aria-label="-ไฟหน้า/ไฟหรี่/ไฟท้าย ปกติ"><input type="radio" name="chk_light_head_tail" value="ปกติ" checked></label></td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ไม่ปกติ" aria-label="-ไฟหน้า/ไฟหรี่/ไฟท้าย ไม่ปกติ"><input type="radio" name="chk_light_head_tail" value="ไม่ปกติ"></label></td>
+                <td><input type="text" class="detail-input" id="detail_light_head_tail" placeholder="ระบุรายละเอียด (ถ้ามี)"></td>
+              </tr>
+              <tr class="item-row">
+                <td>-ไฟเลี้ยวซ้าย-ขวา</td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ปกติ" aria-label="-ไฟเลี้ยวซ้าย-ขวา ปกติ"><input type="radio" name="chk_light_turn" value="ปกติ" checked></label></td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ไม่ปกติ" aria-label="-ไฟเลี้ยวซ้าย-ขวา ไม่ปกติ"><input type="radio" name="chk_light_turn" value="ไม่ปกติ"></label></td>
+                <td><input type="text" class="detail-input" id="detail_light_turn" placeholder="ระบุรายละเอียด (ถ้ามี)"></td>
+              </tr>
+              <tr class="item-row">
+                <td>-ไฟเบรก</td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ปกติ" aria-label="-ไฟเบรก ปกติ"><input type="radio" name="chk_light_brake" value="ปกติ" checked></label></td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ไม่ปกติ" aria-label="-ไฟเบรก ไม่ปกติ"><input type="radio" name="chk_light_brake" value="ไม่ปกติ"></label></td>
+                <td><input type="text" class="detail-input" id="detail_light_brake" placeholder="ระบุรายละเอียด (ถ้ามี)"></td>
+              </tr>
+              <tr class="item-row">
+                <td>-เสียงแตร</td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ปกติ" aria-label="-เสียงแตร ปกติ"><input type="radio" name="chk_light_horn" value="ปกติ" checked></label></td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ไม่ปกติ" aria-label="-เสียงแตร ไม่ปกติ"><input type="radio" name="chk_light_horn" value="ไม่ปกติ"></label></td>
+                <td><input type="text" class="detail-input" id="detail_light_horn" placeholder="ระบุรายละเอียด (ถ้ามี)"></td>
+              </tr>
+              <tr class="item-row">
+                <td>-ไฟถอย</td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ปกติ" aria-label="-ไฟถอย ปกติ"><input type="radio" name="chk_light_reverse" value="ปกติ" checked></label></td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ไม่ปกติ" aria-label="-ไฟถอย ไม่ปกติ"><input type="radio" name="chk_light_reverse" value="ไม่ปกติ"></label></td>
+                <td><input type="text" class="detail-input" id="detail_light_reverse" placeholder="ระบุรายละเอียด (ถ้ามี)"></td>
+              </tr>
+              <tr class="item-row">
+                <td>-ไฟฉุกเฉิน</td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ปกติ" aria-label="-ไฟฉุกเฉิน ปกติ"><input type="radio" name="chk_light_hazard" value="ปกติ" checked></label></td>
+                <td class="status-cell"><label class="status-radio-label" data-status-label="ไม่ปกติ" aria-label="-ไฟฉุกเฉิน ไม่ปกติ"><input type="radio" name="chk_light_hazard" value="ไม่ปกติ"></label></td>
+                <td><input type="text" class="detail-input" id="detail_light_hazard" placeholder="ระบุรายละเอียด (ถ้ามี)"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Summary Result -->
+        <div class="summary-section">
+          <div class="summary-row">
+            <span class="summary-title">สรุปผลการตรวจ <span class="req-star">*</span></span>
+            <div class="inline-options" role="radiogroup" aria-label="สรุปผลการตรวจ">
+              <label class="check-label">
+                <input type="radio" name="summaryStatus" value="พร้อมใช้งาน" checked>
+                <span>พร้อมใช้งาน</span>
+              </label>
+              <label class="check-label">
+                <input type="radio" name="summaryStatus" value="ควรเฝ้าระวัง/ตรวจซ้ำ">
+                <span>ควรเฝ้าระวัง/ตรวจซ้ำ</span>
+              </label>
+              <label class="check-label">
+                <input type="radio" name="summaryStatus" value="ไม่ควรใช้งาน ควรนำเข้าตรวจซ่อม">
+                <span>ไม่ควรใช้งาน ควรนำเข้าตรวจซ่อม</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="abnormalDetailsInput">รายการผิดปกติที่พบ</label>
+            <textarea id="abnormalDetailsInput" rows="3" placeholder="ระบุรายการผิดปกติที่พบ (หากมี)"></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" id="resetFormBtn" class="btn btn-secondary">ล้างค่าแบบฟอร์ม</button>
+          <button type="submit" id="submitFormBtn" class="btn btn-primary">บันทึกข้อมูลแบบตรวจเช็ค</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- VIEW 2: SAVED RECORDS & DIRECTOR ACKNOWLEDGMENT -->
+    <section id="recordsView" class="view-section" role="tabpanel" aria-labelledby="tabRecordsBtn">
+      <div class="records-toolbar">
+        <div class="field-group" style="min-width: 260px;">
+          <label class="field-label" for="filterVehicleSelect">กรองตามทะเบียนรถ / รายการ</label>
+          <select id="filterVehicleSelect">
+            <option value="ALL">แสดงทั้งหมด</option>
+            <option value="รถยนต์ทะเบียน กค 1283 รน.">รถยนต์ทะเบียน กค 1283 รน.</option>
+            <option value="รถยนต์ทะเบียน กค 994 รน.">รถยนต์ทะเบียน กค 994 รน.</option>
+            <option value="รถบรรทุก 6 ล้อทะเบียน 80-5411 รน.">รถบรรทุก 6 ล้อทะเบียน 80-5411 รน.</option>
+            <option value="รถยนต์ทะเบียน นข 517 รน.">รถยนต์ทะเบียน นข 517 รน.</option>
+          </select>
+        </div>
+        <div class="field-group" style="min-width: 220px;">
+          <label class="field-label" for="filterAckSelect">สถานะการรับทราบของผู้อำนวยการ</label>
+          <select id="filterAckSelect">
+            <option value="ALL">ทั้งหมด (แยกโซนสี)</option>
+            <option value="PENDING">ยังไม่ได้ทำรายการ (รอผู้อำนวยการรับทราบ)</option>
+            <option value="ACKNOWLEDGED">ทำรายการแล้ว (ผู้อำนวยการรับทราบแล้ว)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Separated Color Zones: Pending vs. Director Acknowledged -->
+      <div id="recordsZonesContainer" class="records-zones is-hidden">
+        <!-- Zone 1: Pending (ยังไม่ได้ทำรายการ) -->
+        <div id="pendingZone" class="ack-zone ack-zone-pending">
+          <div class="ack-zone-header">
+            <span class="ack-zone-indicator" aria-hidden="true"></span>
+            <h3>กลุ่มยังไม่ได้ทำรายการ (รอผู้อำนวยการรับทราบ)</h3>
+          </div>
+          <div class="records-table-wrap">
+            <table class="records-table" id="pendingRecordsTable">
+              <thead>
+                <tr>
+                  <th>วันที่ / เวลา</th>
+                  <th>ทะเบียนรถ / รายการ</th>
+                  <th>ประเภท</th>
+                  <th>เลขไมล์</th>
+                  <th>ผู้ตรวจ</th>
+                  <th>สรุปผลการตรวจ</th>
+                  <th>การรับทราบของผู้อำนวยการ</th>
+                  <th>การจัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="pendingRecordsTbody"></tbody>
+            </table>
+            <div id="emptyPendingState" class="zone-empty-state is-hidden">
+              ไม่มีรายการที่รอผู้อำนวยการรับทราบ
+            </div>
+          </div>
+        </div>
+
+        <!-- Zone 2: Acknowledged (ทำรายการแล้ว) -->
+        <div id="acknowledgedZone" class="ack-zone ack-zone-done">
+          <div class="ack-zone-header">
+            <span class="ack-zone-indicator" aria-hidden="true"></span>
+            <h3>กลุ่มทำรายการแล้ว (ผู้อำนวยการรับทราบเรียบร้อยแล้ว)</h3>
+          </div>
+          <div class="records-table-wrap">
+            <table class="records-table" id="ackRecordsTable">
+              <thead>
+                <tr>
+                  <th>วันที่ / เวลา</th>
+                  <th>ทะเบียนรถ / รายการ</th>
+                  <th>ประเภท</th>
+                  <th>เลขไมล์</th>
+                  <th>ผู้ตรวจ</th>
+                  <th>สรุปผลการตรวจ</th>
+                  <th>การรับทราบของผู้อำนวยการ</th>
+                  <th>การจัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="ackRecordsTbody"></tbody>
+            </table>
+            <div id="emptyAckState" class="zone-empty-state is-hidden">
+              ยังไม่มีรายการที่ผู้อำนวยการรับทราบแล้ว
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overall Empty State -->
+      <div id="emptyRecordsWrap" class="records-table-wrap">
+        <div id="emptyRecordsState" class="empty-state">
+          <h3>ยังไม่มีข้อมูลการตรวจเช็ค</h3>
+          <p>เมื่อผู้ตรวจบันทึกแบบฟอร์มตรวจเช็ค ข้อมูลจะแสดงที่นี่และซิงค์อัตโนมัติทันที</p>
+          <button type="button" id="goToFormBtn" class="btn btn-primary">เริ่มกรอกแบบตรวจเช็ค</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <!-- Cloud / Multi-user Real-time Sync Configuration Panel -->
+    <section id="syncConfigPanel" class="sync-panel" style="width:100%;margin-bottom:0;" aria-label="ตั้งค่าการซิงค์ข้อมูลหลายอุปกรณ์">
+      <h2>การซิงค์ข้อมูลอัตโนมัติสำหรับใช้งานร่วมกันหลายคน</h2>
+      <p>ระบบเชื่อมต่อกับฐานข้อมูล Firebase Realtime Database (<code>skmranong-6e1c7</code>) เพื่อให้ผู้ตรวจและผู้อำนวยการใช้อุปกรณ์คนละเครื่องและอัพเดทข้อมูลถึงกันอัตโนมัติทุกๆ 4 วินาที</p>
+      <div class="sync-form-row">
+        <input type="url" id="remoteSyncUrlInput" value="about:invalid#zPythonSafez" placeholder="about:invalid#zPythonSafez">
+        <button type="button" id="saveSyncUrlBtn" class="btn btn-primary btn-sm">บันทึกและเชื่อมต่อ</button>
+        <button type="button" id="clearSyncUrlBtn" class="btn btn-secondary btn-sm">ใช้เฉพาะในเครื่อง</button>
+      </div>
+    </section>
+
+    <div class="sync-bar" aria-live="polite">
+      <span id="syncDot" class="sync-dot"></span>
+      <span id="syncStatusText">เชื่อมต่อฐานข้อมูลออนไลน์แล้ว</span>
+      <button type="button" id="toggleSyncConfigBtn" class="btn-sync-config">ตั้งค่าการเชื่อมต่อฐานข้อมูลร่วม</button>
+    </div>
+  </footer>
+
+  <!-- Modal for Inspecting Details & Director Sign-off -->
+  <div id="detailModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">รายละเอียดแบบตรวจเช็ค และการรับทราบของผู้อำนวยการ</h3>
+        <button type="button" id="closeModalBtn" class="btn btn-secondary btn-sm">ปิดหน้าต่าง</button>
+      </div>
+      <div id="modalBodyContent"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Exact checklist schema matching the attached paper form
+      const CHECKLIST_SECTIONS = [
+        {
+          title: "1. ตรวจรอบคันและสภาพภายนอกรถ",
+          items: [
+            { id: "ext_leak", label: "-รอยรั่วซึมของน้ำมันเครื่อง/น้ำยาหล่อเย็นใต้รถ" },
+            { id: "ext_glass_light", label: "-กระจกและไฟส่องสว่าง" },
+            { id: "ext_wiper", label: "-ใบปัดน้ำฝนและน้ำฉีดกระจก" }
+          ]
+        },
+        {
+          title: "2. ยางและล้อ",
+          items: [
+            { id: "tire_pressure", label: "-ลมยาง" },
+            { id: "tire_nail", label: "-ตะปูหรือสิ่งแปลกปลอมตำยาง" },
+            { id: "tire_spare", label: "-ยางอะไหล่/อุปกรณ์เปลี่ยนยาง" },
+            { id: "tire_chain", label: "-รถจักรยานยนต์ โซ่/สายพาน" }
+          ]
+        },
+        {
+          title: "3. ห้องเครื่องและของเหลว",
+          items: [
+            { id: "eng_oil", label: "-ระดับน้ำมันเครื่องอยู่ในเกณฑ์" },
+            { id: "eng_coolant", label: "-ระดับน้ำหล่อเย็นอยู่ในเกณฑ์" },
+            { id: "eng_brake_fluid", label: "-ระดับน้ำมันเบรกอยู่ในเกณฑ์" }
+          ]
+        },
+        {
+          title: "4. ระบบไฟและสัญญาน",
+          items: [
+            { id: "light_head_tail", label: "-ไฟหน้า/ไฟหรี่/ไฟท้าย" },
+            { id: "light_turn", label: "-ไฟเลี้ยวซ้าย-ขวา" },
+            { id: "light_brake", label: "-ไฟเบรก" },
+            { id: "light_horn", label: "-เสียงแตร" },
+            { id: "light_reverse", label: "-ไฟถอย" },
+            { id: "light_hazard", label: "-ไฟฉุกเฉิน" }
+          ]
+        },
+        {
+          key: "suspension",
+          title: "5. ระบบช่วงล่าง",
+          allowCustom: true,
+          items: [
+            { id: "susp_shock", label: "-โช้คอัพ" }
+          ]
+        }
+      ];
+      const BRAND_CONFIG = {
+        "รถยนต์": {
+          label: "ยี่ห้อรถยนต์",
+          presets: ["Toyota", "Mazda", "Mitsubishi", "Hino", "Honda"],
+          customText: "กรอกด้วยตนเอง...",
+          placeholder: "เช่น Isuzu, Nissan"
+        },
+        "รถจักรยานยนต์": {
+          label: "ยี่ห้อรถจักรยานยนต์",
+          presets: ["Honda"],
+          customText: "เพิ่มด้วยตนเอง...",
+          placeholder: "เช่น Yamaha, Suzuki"
+        }
+      };
+
+      const STORAGE_KEY = "skm_ranong_vehicle_inspections_v1";
+      const REMOTE_URL_KEY = "skm_ranong_remote_sync_url_v1";
+      const DEFAULT_REMOTE_URL = "about:invalid#zPythonSafez";
+
+      let records = [];
+      let remoteSyncUrl = DEFAULT_REMOTE_URL;
+      let pollTimer = null;
+      let bcChannel = null;
+
+      // DOM elements
+      const checklistTbody = document.getElementById("checklistTbody");
+      const inspectionForm = document.getElementById("inspectionForm");
+      const editingRecordId = document.getElementById("editingRecordId");
+      const inspectorInput = document.getElementById("inspectorInput");
+      const inspectDateInput = document.getElementById("inspectDateInput");
+      const inspectTimeInput = document.getElementById("inspectTimeInput");
+      const vehicleSelect = document.getElementById("vehicleSelect");
+      const customPlateWrapper = document.getElementById("customPlateWrapper");
+      const customPlateInput = document.getElementById("customPlateInput");
+      const mileageInput = document.getElementById("mileageInput");
+      const vehicleBrandSelect = document.getElementById("vehicleBrandSelect");
+      const customBrandWrapper = document.getElementById("customBrandWrapper");
+      const customBrandInput = document.getElementById("customBrandInput");
+      const abnormalDetailsInput = document.getElementById("abnormalDetailsInput");
+
+      const tabFormBtn = document.getElementById("tabFormBtn");
+      const tabRecordsBtn = document.getElementById("tabRecordsBtn");
+      const formView = document.getElementById("formView");
+      const recordsView = document.getElementById("recordsView");
+
+      const filterVehicleSelect = document.getElementById("filterVehicleSelect");
+      const filterAckSelect = document.getElementById("filterAckSelect");
+      const recordsZonesContainer = document.getElementById("recordsZonesContainer");
+      const pendingZone = document.getElementById("pendingZone");
+      const pendingRecordsTable = document.getElementById("pendingRecordsTable");
+      const pendingRecordsTbody = document.getElementById("pendingRecordsTbody");
+      const emptyPendingState = document.getElementById("emptyPendingState");
+      const acknowledgedZone = document.getElementById("acknowledgedZone");
+      const ackRecordsTable = document.getElementById("ackRecordsTable");
+      const ackRecordsTbody = document.getElementById("ackRecordsTbody");
+      const emptyAckState = document.getElementById("emptyAckState");
+      const emptyRecordsWrap = document.getElementById("emptyRecordsWrap");
+      const goToFormBtn = document.getElementById("goToFormBtn");
+
+      const syncDot = document.getElementById("syncDot");
+      const syncStatusText = document.getElementById("syncStatusText");
+      const toggleSyncConfigBtn = document.getElementById("toggleSyncConfigBtn");
+      const syncConfigPanel = document.getElementById("syncConfigPanel");
+      const remoteSyncUrlInput = document.getElementById("remoteSyncUrlInput");
+      const saveSyncUrlBtn = document.getElementById("saveSyncUrlBtn");
+      const clearSyncUrlBtn = document.getElementById("clearSyncUrlBtn");
+
+      const detailModalBackdrop = document.getElementById("detailModalBackdrop");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+      const modalBodyContent = document.getElementById("modalBodyContent");
+
+      // Render Checklist Rows
+      function renderChecklistTable() {
+        checklistTbody.innerHTML = "";
+        CHECKLIST_SECTIONS.forEach(function (sec) {
+          const catTr = document.createElement("tr");
+          catTr.className = "category-row";
+          const catTd = document.createElement("td");
+          catTd.colSpan = 4;
+          catTd.textContent = sec.title;
+          catTr.appendChild(catTd);
+          checklistTbody.appendChild(catTr);
+
+          sec.items.forEach(function (item) {
+            const tr = document.createElement("tr");
+            tr.className = "item-row";
+
+            const tdLabel = document.createElement("td");
+            tdLabel.textContent = item.label;
+
+            const tdNormal = document.createElement("td");
+            tdNormal.className = "status-cell";
+            tdNormal.innerHTML =
+              '<label class="status-radio-label" data-status-label="ปกติ" aria-label="' + item.label + ' ปกติ">' +
+              '<input type="radio" name="chk_' + item.id + '" value="ปกติ" checked>' +
+              '</label>';
+
+            const tdAbnormal = document.createElement("td");
+            tdAbnormal.className = "status-cell";
+            tdAbnormal.innerHTML =
+              '<label class="status-radio-label" data-status-label="ไม่ปกติ" aria-label="' + item.label + ' ไม่ปกติ">' +
+              '<input type="radio" name="chk_' + item.id + '" value="ไม่ปกติ">' +
+              '</label>';
+
+            const tdDetail = document.createElement("td");
+            tdDetail.innerHTML =
+              '<input type="text" class="detail-input" id="detail_' + item.id + '" placeholder="ระบุรายละเอียด (ถ้ามี)">';
+
+            tr.appendChild(tdLabel);
+            tr.appendChild(tdNormal);
+            tr.appendChild(tdAbnormal);
+            tr.appendChild(tdDetail);
+            checklistTbody.appendChild(tr);
+          });
+
+          if (sec.allowCustom) {
+            const addTr = document.createElement("tr");
+            addTr.className = "add-custom-row";
+            addTr.setAttribute("data-section", sec.key);
+            const addTd = document.createElement("td");
+            addTd.colSpan = 4;
+            const addBtn = document.createElement("button");
+            addBtn.type = "button";
+            addBtn.className = "btn btn-secondary btn-sm";
+            addBtn.textContent = "+ เพิ่มรายการด้วยตนเอง";
+            addBtn.addEventListener("click", function () {
+              const row = addCustomItemRow(sec.key, null);
+              const inp = row.querySelector(".custom-item-label");
+              if (inp) inp.focus();
+            });
+            addTd.appendChild(addBtn);
+            addTr.appendChild(addTd);
+            checklistTbody.appendChild(addTr);
+          }
+        });
+      }
+
+      // Custom (user-added) checklist rows
+      let customRowSeq = 0;
+      function addCustomItemRow(sectionKey, data) {
+        const addTr = checklistTbody.querySelector('tr.add-custom-row[data-section="' + sectionKey + '"]');
+        if (!addTr) return null;
+        customRowSeq += 1;
+        const uid = "custom_" + sectionKey + "_" + customRowSeq;
+        const status = (data && data.status) || "ปกติ";
+
+        const tr = document.createElement("tr");
+        tr.className = "item-row custom-item-row";
+        tr.setAttribute("data-section", sectionKey);
+        tr.setAttribute("data-uid", uid);
+        tr.innerHTML =
+          '<td><div class="custom-item-label-wrap">' +
+            '<input type="text" class="detail-input custom-item-label" placeholder="ระบุชื่อรายการตรวจสอบ" aria-label="ชื่อรายการตรวจสอบเพิ่มเติม">' +
+            '<button type="button" class="btn-remove-custom" aria-label="ลบรายการนี้">ลบ</button>' +
+          "</div></td>" +
+          '<td class="status-cell"><label class="status-radio-label" data-status-label="ปกติ" aria-label="รายการเพิ่มเติม ปกติ">' +
+            '<input type="radio" name="chk_' + uid + '" value="ปกติ"' + (status !== "ไม่ปกติ" ? " checked" : "") + "></label></td>" +
+          '<td class="status-cell"><label class="status-radio-label" data-status-label="ไม่ปกติ" aria-label="รายการเพิ่มเติม ไม่ปกติ">' +
+            '<input type="radio" name="chk_' + uid + '" value="ไม่ปกติ"' + (status === "ไม่ปกติ" ? " checked" : "") + "></label></td>" +
+          '<td><input type="text" class="detail-input custom-item-detail" placeholder="ระบุรายละเอียด (ถ้ามี)"></td>';
+
+        tr.querySelector(".custom-item-label").value = (data && data.label) || "";
+        tr.querySelector(".custom-item-detail").value = (data && data.detail) || "";
+        tr.querySelector(".btn-remove-custom").addEventListener("click", function () {
+          tr.remove();
+        });
+        checklistTbody.insertBefore(tr, addTr);
+        return tr;
+      }
+
+      function clearCustomItemRows() {
+        checklistTbody.querySelectorAll("tr.custom-item-row").forEach(function (tr) { tr.remove(); });
+      }
+
+      function collectCustomItems() {
+        const out = [];
+        checklistTbody.querySelectorAll("tr.custom-item-row").forEach(function (tr) {
+          const label = tr.querySelector(".custom-item-label").value.trim();
+          if (!label) return;
+          const checked = tr.querySelector('input[type="radio"]:checked');
+          out.push({
+            section: tr.getAttribute("data-section"),
+            label: label,
+            status: checked ? checked.value : "ปกติ",
+            detail: tr.querySelector(".custom-item-detail").value.trim()
+          });
+        });
+        return out;
+      }
+
+      function getRecordCustomItems(rec) {
+        if (!rec || !rec.customItems) return [];
+        const list = Array.isArray(rec.customItems) ? rec.customItems : Object.values(rec.customItems);
+        return list.filter(function (it) { return it && it.label; });
+      }
+
+      // Brand helpers
+      function getBrandConfig() {
+        return BRAND_CONFIG[getSelectedRadioValue("vehicleType") || "รถยนต์"] || BRAND_CONFIG["รถยนต์"];
+      }
+
+      function updateBrandVisibility() {
+        const cfg = getBrandConfig();
+        document.getElementById("vehicleBrandLabel").textContent = cfg.label;
+        document.getElementById("customBrandLabel").textContent = "ระบุ" + cfg.label + "ด้วยตนเอง";
+        customBrandInput.placeholder = cfg.placeholder;
+        vehicleBrandSelect.innerHTML = "";
+        const opts = [["", "-- เลือก" + cfg.label + " --"]];
+        cfg.presets.forEach(function (b, i) { opts.push([b, (i + 1) + ". " + b]); });
+        opts.push(["CUSTOM", (cfg.presets.length + 1) + ". " + cfg.customText]);
+        opts.forEach(function (o) {
+          const opt = document.createElement("option");
+          opt.value = o[0];
+          opt.textContent = o[1];
+          vehicleBrandSelect.appendChild(opt);
+        });
+        vehicleBrandSelect.value = "";
+        customBrandWrapper.classList.remove("visible");
+        customBrandInput.value = "";
+      }
+
+      function getSelectedBrand() {
+        if (vehicleBrandSelect.value === "CUSTOM") return customBrandInput.value.trim();
+        return vehicleBrandSelect.value;
+      }
+
+      function setBrandValue(brand) {
+        if (!brand) {
+          vehicleBrandSelect.value = "";
+          customBrandWrapper.classList.remove("visible");
+          customBrandInput.value = "";
+        } else if (getBrandConfig().presets.indexOf(brand) !== -1) {
+          vehicleBrandSelect.value = brand;
+          customBrandWrapper.classList.remove("visible");
+          customBrandInput.value = "";
+        } else {
+          vehicleBrandSelect.value = "CUSTOM";
+          customBrandWrapper.classList.add("visible");
+          customBrandInput.value = brand;
+        }
+      }
+
+      function formatVehicleType(rec) {
+        return rec.vehicleBrand ? rec.vehicleType + " (" + rec.vehicleBrand + ")" : rec.vehicleType;
+      }
+
+      function buildChecklistRowsHtml(rec) {
+        const customItems = getRecordCustomItems(rec);
+        let rowsHtml = "";
+        function rowHtml(label, entry) {
+          const isNormal = entry.status !== "ไม่ปกติ";
+          return "<tr>" +
+            "<td>" + escapeHtml(label) + "</td>" +
+            '<td class="status-cell">' + (isNormal ? "✓" : "") + "</td>" +
+            '<td class="status-cell" style="color:var(--danger);font-weight:700;">' + (!isNormal ? "✓" : "") + "</td>" +
+            "<td>" + escapeHtml(entry.detail || "-") + "</td>" +
+            "</tr>";
+        }
+        CHECKLIST_SECTIONS.forEach(function (sec) {
+          rowsHtml += '<tr class="category-row"><td colspan="4">' + escapeHtml(sec.title) + "</td></tr>";
+          sec.items.forEach(function (item) {
+            const entry = (rec.checklist && rec.checklist[item.id]) || { status: "ปกติ", detail: "" };
+            rowsHtml += rowHtml(item.label, entry);
+          });
+          if (sec.allowCustom) {
+            customItems.filter(function (it) { return it.section === sec.key; }).forEach(function (it) {
+              rowsHtml += rowHtml("-" + it.label, it);
+            });
+          }
+        });
+        return rowsHtml;
+      }
+
+      // Default date & time helpers
+      function setDefaultDateTime() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const dd = String(now.getDate()).padStart(2, "0");
+        const hh = String(now.getHours()).padStart(2, "0");
+        const min = String(now.getMinutes()).padStart(2, "0");
+        inspectDateInput.value = yyyy + "-" + mm + "-" + dd;
+        inspectTimeInput.value = hh + ":" + min;
+      }
+
+      // Normalize Firebase Realtime Database payload into an Array of records
+      function normalizeRemoteRecords(data) {
+        if (!data) return [];
+        if (Array.isArray(data)) {
+          return data.filter(Boolean);
+        }
+        if (typeof data === "object") {
+          return Object.values(data).filter(function (item) {
+            return item && typeof item === "object" && item.id;
+          });
+        }
+        return [];
+      }
+
+      // Safe localStorage read/write
+      function loadLocalRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              records = parsed;
+            }
+          }
+          const savedUrl = localStorage.getItem(REMOTE_URL_KEY);
+          if (savedUrl !== null) {
+            remoteSyncUrl = savedUrl || DEFAULT_REMOTE_URL;
+          } else {
+            remoteSyncUrl = DEFAULT_REMOTE_URL;
+          }
+          remoteSyncUrlInput.value = remoteSyncUrl;
+        } catch (err) {
+          remoteSyncUrl = DEFAULT_REMOTE_URL;
+          remoteSyncUrlInput.value = remoteSyncUrl;
+        }
+      }
+
+      function saveLocalRecords() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (err) {
+          // Ignore storage restrictions
+        }
+      }
+
+      // Broadcast and Cloud Sync for multi-user automatic updates
+      function initRealtimeSync() {
+        if ("BroadcastChannel" in window) {
+          try {
+            bcChannel = new BroadcastChannel("skm_ranong_inspection_channel");
+            bcChannel.onmessage = function (ev) {
+              if (ev.data && Array.isArray(ev.data.records)) {
+                records = ev.data.records;
+                saveLocalRecords();
+                renderRecordsTable();
+                updateSyncIndicator("ok", "อัพเดทข้อมูลอัตโนมัติล่าสุดแล้ว");
+              }
+            };
+          } catch (e) {}
+        }
+
+        window.addEventListener("storage", function (ev) {
+          if (ev.key === STORAGE_KEY && ev.newValue) {
+            try {
+              const updated = JSON.parse(ev.newValue);
+              if (Array.isArray(updated)) {
+                records = updated;
+                renderRecordsTable();
+                updateSyncIndicator("ok", "อัพเดทข้อมูลอัตโนมัติล่าสุดแล้ว");
+              }
+            } catch (e) {}
+          }
+        });
+
+        if (remoteSyncUrl) {
+          startRemotePolling();
+        }
+      }
+
+      function broadcastChange() {
+        saveLocalRecords();
+        if (bcChannel) {
+          try {
+            bcChannel.postMessage({ type: "SYNC_RECORDS", records: records });
+          } catch (e) {}
+        }
+        if (remoteSyncUrl) {
+          pushToRemote();
+        } else {
+          updateSyncIndicator("ok", "บันทึกข้อมูลในเครื่องแล้ว");
+        }
+      }
+
+      function updateSyncIndicator(state, message) {
+        syncDot.className = "sync-dot";
+        if (state === "syncing") {
+          syncDot.classList.add("syncing");
+        } else if (state === "error") {
+          syncDot.classList.add("error");
+        }
+        syncStatusText.textContent = message;
+      }
+
+      async function pushToRemote() {
+        if (!remoteSyncUrl) return;
+        updateSyncIndicator("syncing", "กำลังซิงค์ข้อมูลไปยังฐานข้อมูลออนไลน์...");
+        try {
+          const res = await fetch(remoteSyncUrl, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(records)
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          updateSyncIndicator("ok", "ซิงค์ฐานข้อมูลออนไลน์อัตโนมัติแล้ว");
+        } catch (err) {
+          updateSyncIndicator("error", "ซิงค์ออนไลน์ไม่สำเร็จ (ตรวจสอบ Rules ของ Firebase)");
+        }
+      }
+
+      async function pullFromRemote() {
+        if (!remoteSyncUrl) return;
+        try {
+          const res = await fetch(remoteSyncUrl, { method: "GET" });
+          if (!res.ok) {
+            updateSyncIndicator("error", "ไม่สามารถดึงข้อมูลจาก Firebase (HTTP " + res.status + ")");
+            return;
+          }
+          const data = await res.json();
+          const normalized = normalizeRemoteRecords(data);
+          const currentJson = JSON.stringify(records);
+          const incomingJson = JSON.stringify(normalized);
+          if (currentJson !== incomingJson) {
+            records = normalized;
+            saveLocalRecords();
+            renderRecordsTable();
+          }
+          updateSyncIndicator("ok", "เชื่อมต่อและซิงค์ฐานข้อมูลออนไลน์อัตโนมัติแล้ว");
+        } catch (err) {
+          updateSyncIndicator("error", "รอการเชื่อมต่อฐานข้อมูลออนไลน์...");
+        }
+      }
+
+      function startRemotePolling() {
+        if (pollTimer) clearInterval(pollTimer);
+        if (!remoteSyncUrl) return;
+        pullFromRemote();
+        pollTimer = setInterval(pullFromRemote, 4000);
+      }
+
+      // Switch tabs
+      function switchTab(targetId) {
+        if (targetId === "formView") {
+          tabFormBtn.classList.add("active");
+          tabFormBtn.setAttribute("aria-selected", "true");
+          tabRecordsBtn.classList.remove("active");
+          tabRecordsBtn.setAttribute("aria-selected", "false");
+          formView.classList.add("active");
+          recordsView.classList.remove("active");
+        } else {
+          tabRecordsBtn.classList.add("active");
+          tabRecordsBtn.setAttribute("aria-selected", "true");
+          tabFormBtn.classList.remove("active");
+          tabFormBtn.setAttribute("aria-selected", "false");
+          recordsView.classList.add("active");
+          formView.classList.remove("active");
+          renderRecordsTable();
+        }
+      }
+
+      tabFormBtn.addEventListener("click", function () {
+        switchTab("formView");
+      });
+      tabRecordsBtn.addEventListener("click", function () {
+        switchTab("recordsView");
+      });
+      goToFormBtn.addEventListener("click", function () {
+        switchTab("formView");
+      });
+
+      // Vehicle select custom plate toggle
+      vehicleSelect.addEventListener("change", function () {
+        if (vehicleSelect.value === "CUSTOM") {
+          customPlateWrapper.classList.add("visible");
+          customPlateInput.focus();
+        } else {
+          customPlateWrapper.classList.remove("visible");
+          customPlateInput.value = "";
+        }
+        clearFieldError(vehicleSelect, "vehicleError");
+      });
+
+      vehicleBrandSelect.addEventListener("change", function () {
+        if (vehicleBrandSelect.value === "CUSTOM") {
+          customBrandWrapper.classList.add("visible");
+          customBrandInput.focus();
+        } else {
+          customBrandWrapper.classList.remove("visible");
+          customBrandInput.value = "";
+        }
+      });
+
+      document.querySelectorAll('input[name="vehicleType"]').forEach(function (r) {
+        r.addEventListener("change", updateBrandVisibility);
+      });
+
+      function showFieldError(inputEl, errorId) {
+        inputEl.setAttribute("aria-invalid", "true");
+        const errEl = document.getElementById(errorId);
+        if (errEl) errEl.classList.add("visible");
+      }
+
+      function clearFieldError(inputEl, errorId) {
+        inputEl.removeAttribute("aria-invalid");
+        const errEl = document.getElementById(errorId);
+        if (errEl) errEl.classList.remove("visible");
+      }
+
+      inspectorInput.addEventListener("input", function () {
+        if (inspectorInput.value.trim()) clearFieldError(inspectorInput, "inspectorError");
+      });
+      inspectDateInput.addEventListener("change", function () {
+        if (inspectDateInput.value) clearFieldError(inspectDateInput, "inspectDateError");
+      });
+      inspectTimeInput.addEventListener("change", function () {
+        if (inspectTimeInput.value) clearFieldError(inspectTimeInput, "inspectTimeError");
+      });
+      customPlateInput.addEventListener("input", function () {
+        if (customPlateInput.value.trim()) clearFieldError(vehicleSelect, "vehicleError");
+      });
+
+      function getSelectedRadioValue(name) {
+        const el = document.querySelector('input[name="' + name + '"]:checked');
+        return el ? el.value : "";
+      }
+
+      function setRadioValue(name, val) {
+        const radios = document.querySelectorAll('input[name="' + name + '"]');
+        radios.forEach(function (r) {
+          r.checked = r.value === val;
+        });
+      }
+
+      function startEditRecord(recordId) {
+        const rec = records.find(function (r) { return r.id === recordId; });
+        if (!rec) return;
+
+        editingRecordId.value = rec.id;
+        inspectorInput.value = rec.inspector || "";
+        inspectDateInput.value = rec.inspectDate || "";
+        inspectTimeInput.value = rec.inspectTime || "";
+
+        const presetOptions = Array.from(vehicleSelect.options).map(function (o) { return o.value; });
+        if (presetOptions.indexOf(rec.vehicle) !== -1 && rec.vehicle !== "CUSTOM" && rec.vehicle !== "") {
+          vehicleSelect.value = rec.vehicle;
+          customPlateWrapper.classList.remove("visible");
+          customPlateInput.value = "";
+        } else {
+          vehicleSelect.value = "CUSTOM";
+          customPlateWrapper.classList.add("visible");
+          customPlateInput.value = rec.vehicle || "";
+        }
+
+        mileageInput.value = rec.mileage || "";
+        setRadioValue("vehicleType", rec.vehicleType || "รถยนต์");
+        updateBrandVisibility();
+        setBrandValue(rec.vehicleBrand || "");
+
+        CHECKLIST_SECTIONS.forEach(function (sec) {
+          sec.items.forEach(function (item) {
+            const entry = (rec.checklist && rec.checklist[item.id]) || { status: "ปกติ", detail: "" };
+            setRadioValue("chk_" + item.id, entry.status || "ปกติ");
+            const detailEl = document.getElementById("detail_" + item.id);
+            if (detailEl) detailEl.value = entry.detail || "";
+          });
+        });
+        clearCustomItemRows();
+        getRecordCustomItems(rec).forEach(function (it) {
+          addCustomItemRow(it.section, it);
+        });
+
+        setRadioValue("summaryStatus", rec.summaryStatus || "พร้อมใช้งาน");
+        abnormalDetailsInput.value = rec.abnormalDetails || "";
+
+        clearFieldError(inspectorInput, "inspectorError");
+        clearFieldError(inspectDateInput, "inspectDateError");
+        clearFieldError(inspectTimeInput, "inspectTimeError");
+        clearFieldError(vehicleSelect, "vehicleError");
+
+        document.getElementById("submitFormBtn").textContent = "บันทึกการแก้ไขข้อมูล";
+        detailModalBackdrop.classList.remove("open");
+        switchTab("formView");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function resetForm() {
+        inspectionForm.reset();
+        editingRecordId.value = "";
+        customPlateWrapper.classList.remove("visible");
+        customBrandWrapper.classList.remove("visible");
+        clearCustomItemRows();
+        updateBrandVisibility();
+        setDefaultDateTime();
+        clearFieldError(inspectorInput, "inspectorError");
+        clearFieldError(inspectDateInput, "inspectDateError");
+        clearFieldError(inspectTimeInput, "inspectTimeError");
+        clearFieldError(vehicleSelect, "vehicleError");
+        document.getElementById("submitFormBtn").textContent = "บันทึกข้อมูลแบบตรวจเช็ค";
+      }
+
+      document.getElementById("resetFormBtn").addEventListener("click", resetForm);
+
+      // Submit handler
+      inspectionForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        let valid = true;
+
+        if (!inspectorInput.value.trim()) {
+          showFieldError(inspectorInput, "inspectorError");
+          valid = false;
+        }
+        if (!inspectDateInput.value) {
+          showFieldError(inspectDateInput, "inspectDateError");
+          valid = false;
+        }
+        if (!inspectTimeInput.value) {
+          showFieldError(inspectTimeInput, "inspectTimeError");
+          valid = false;
+        }
+
+        let finalVehicle = vehicleSelect.value;
+        if (!finalVehicle || (finalVehicle === "CUSTOM" && !customPlateInput.value.trim())) {
+          showFieldError(vehicleSelect, "vehicleError");
+          valid = false;
+        } else if (finalVehicle === "CUSTOM") {
+          finalVehicle = customPlateInput.value.trim();
+        }
+
+        if (!valid) return;
+
+        // Collect checklist items
+        const checklistData = {};
+        CHECKLIST_SECTIONS.forEach(function (sec) {
+          sec.items.forEach(function (item) {
+            const status = getSelectedRadioValue("chk_" + item.id) || "ปกติ";
+            const detailEl = document.getElementById("detail_" + item.id);
+            const detail = detailEl ? detailEl.value.trim() : "";
+            checklistData[item.id] = { status: status, detail: detail };
+          });
+        });
+
+        // Preserve existing Director acknowledgment state if editing an existing record
+        const existingRec = editingRecordId.value
+          ? records.find(function (r) { return r.id === editingRecordId.value; })
+          : null;
+
+        const recordObj = {
+          id: editingRecordId.value || "rec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+          inspector: inspectorInput.value.trim(),
+          inspectDate: inspectDateInput.value,
+          inspectTime: inspectTimeInput.value,
+          vehicle: finalVehicle,
+          mileage: mileageInput.value.trim(),
+          vehicleType: getSelectedRadioValue("vehicleType") || "รถยนต์",
+          vehicleBrand: getSelectedBrand(),
+          checklist: checklistData,
+          customItems: collectCustomItems(),
+          summaryStatus: getSelectedRadioValue("summaryStatus") || "พร้อมใช้งาน",
+          abnormalDetails: abnormalDetailsInput.value.trim(),
+          directorAcknowledged: existingRec ? Boolean(existingRec.directorAcknowledged) : false,
+          directorName: existingRec ? (existingRec.directorName || "") : "",
+          directorDate: existingRec ? (existingRec.directorDate || "") : "",
+          directorNote: existingRec ? (existingRec.directorNote || "") : "",
+          updatedAt: new Date().toISOString()
+        };
+
+        if (editingRecordId.value) {
+          const idx = records.findIndex(function (r) { return r.id === editingRecordId.value; });
+          if (idx !== -1) {
+            records[idx] = recordObj;
+          } else {
+            records.unshift(recordObj);
+          }
+        } else {
+          records.unshift(recordObj);
+        }
+
+        broadcastChange();
+        resetForm();
+        switchTab("recordsView");
+      });
+
+      function bindRecordRowEvents(containerEl) {
+        containerEl.querySelectorAll(".view-rec-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            openRecordModal(btn.getAttribute("data-id"));
+          });
+        });
+
+        containerEl.querySelectorAll(".edit-rec-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            startEditRecord(btn.getAttribute("data-id"));
+          });
+        });
+
+        containerEl.querySelectorAll(".report-rec-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            openReportModal(btn.getAttribute("data-id"));
+          });
+        });
+
+        containerEl.querySelectorAll(".print-rec-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            printReport(btn.getAttribute("data-id"));
+          });
+        });
+      }
+
+      function populateZoneTable(tbodyEl, tableEl, emptyEl, list) {
+        tbodyEl.innerHTML = "";
+        if (list.length === 0) {
+          tableEl.classList.add("is-hidden");
+          emptyEl.classList.remove("is-hidden");
+          return;
+        }
+
+        tableEl.classList.remove("is-hidden");
+        emptyEl.classList.add("is-hidden");
+
+        list.forEach(function (rec) {
+          const tr = document.createElement("tr");
+
+          let summaryPillClass = "pill-ready";
+          if (rec.summaryStatus === "ควรเฝ้าระวัง/ตรวจซ้ำ") summaryPillClass = "pill-watch";
+          if (rec.summaryStatus === "ไม่ควรใช้งาน ควรนำเข้าตรวจซ่อม") summaryPillClass = "pill-repair";
+
+          const ackBadge = rec.directorAcknowledged
+            ? '<span class="status-pill pill-ready">รับทราบแล้ว' +
+              (rec.directorName ? " (" + escapeHtml(rec.directorName) + ")" : "") +
+              "</span>"
+            : '<span class="status-pill pill-pending">รอผู้อำนวยการรับทราบ</span>';
+
+          const reportBtnHtml = rec.directorAcknowledged
+            ? '<button type="button" class="btn btn-secondary btn-sm report-rec-btn" data-id="' + escapeHtml(rec.id) + '">ดูรายงาน</button>' +
+              '<button type="button" class="btn btn-secondary btn-sm print-rec-btn" data-id="' + escapeHtml(rec.id) + '">พิมพ์รายงาน</button>'
+            : "";
+
+          tr.innerHTML =
+            "<td>" + escapeHtml(rec.inspectDate) + " เวลา " + escapeHtml(rec.inspectTime) + " น.</td>" +
+            "<td><strong>" + escapeHtml(rec.vehicle) + "</strong></td>" +
+            "<td>" + escapeHtml(formatVehicleType(rec)) + "</td>" +
+            "<td>" + escapeHtml(rec.mileage || "-") + "</td>" +
+            "<td>" + escapeHtml(rec.inspector) + "</td>" +
+            '<td><span class="status-pill ' + summaryPillClass + '">' + escapeHtml(rec.summaryStatus) + "</span></td>" +
+            "<td>" + ackBadge + "</td>" +
+            "<td>" +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                '<button type="button" class="btn btn-primary btn-sm view-rec-btn" data-id="' + escapeHtml(rec.id) + '">ตรวจสอบ / รับทราบ</button>' +
+                '<button type="button" class="btn btn-secondary btn-sm edit-rec-btn" data-id="' + escapeHtml(rec.id) + '">แก้ไข</button>' +
+                reportBtnHtml +
+              "</div>" +
+            "</td>";
+
+          tbodyEl.appendChild(tr);
+        });
+
+        bindRecordRowEvents(tbodyEl);
+      }
+
+      // Render Records Separated by Color Zones
+      function renderRecordsTable() {
+        const vehicleFilter = filterVehicleSelect.value;
+        const ackFilter = filterAckSelect.value;
+
+        const vehicleMatched = records.filter(function (rec) {
+          if (vehicleFilter !== "ALL" && rec.vehicle !== vehicleFilter) return false;
+          return true;
+        });
+
+        if (vehicleMatched.length === 0) {
+          recordsZonesContainer.classList.add("is-hidden");
+          emptyRecordsWrap.classList.remove("is-hidden");
+          return;
+        }
+
+        emptyRecordsWrap.classList.add("is-hidden");
+        recordsZonesContainer.classList.remove("is-hidden");
+
+        const pendingList = vehicleMatched.filter(function (rec) {
+          return !rec.directorAcknowledged;
+        });
+        const ackList = vehicleMatched.filter(function (rec) {
+          return Boolean(rec.directorAcknowledged);
+        });
+
+        if (ackFilter === "PENDING") {
+          pendingZone.classList.remove("is-hidden");
+          acknowledgedZone.classList.add("is-hidden");
+          populateZoneTable(pendingRecordsTbody, pendingRecordsTable, emptyPendingState, pendingList);
+        } else if (ackFilter === "ACKNOWLEDGED") {
+          pendingZone.classList.add("is-hidden");
+          acknowledgedZone.classList.remove("is-hidden");
+          populateZoneTable(ackRecordsTbody, ackRecordsTable, emptyAckState, ackList);
+        } else {
+          pendingZone.classList.remove("is-hidden");
+          acknowledgedZone.classList.remove("is-hidden");
+          populateZoneTable(pendingRecordsTbody, pendingRecordsTable, emptyPendingState, pendingList);
+          populateZoneTable(ackRecordsTbody, ackRecordsTable, emptyAckState, ackList);
+        }
+      }
+
+      filterVehicleSelect.addEventListener("change", renderRecordsTable);
+      filterAckSelect.addEventListener("change", renderRecordsTable);
+
+      function escapeHtml(str) {
+        if (!str) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // Open Modal for viewing full inspection sheet & Director final acknowledgment
+      function openRecordModal(recordId) {
+        const rec = records.find(function (r) { return r.id === recordId; });
+        if (!rec) return;
+
+        document.getElementById("modalTitle").textContent = "รายละเอียดแบบตรวจเช็ค และการรับทราบของผู้อำนวยการ";
+
+        const rowsHtml = buildChecklistRowsHtml(rec);
+        const zoneBoxClass = rec.directorAcknowledged ? "zone-done-box" : "zone-pending-box";
+
+        modalBodyContent.innerHTML =
+          '<div class="meta-grid" style="margin-bottom:16px;">' +
+            "<div><strong>ผู้ตรวจ:</strong> " + escapeHtml(rec.inspector) + "</div>" +
+            "<div><strong>วันที่ตรวจ:</strong> " + escapeHtml(rec.inspectDate) + " เวลา " + escapeHtml(rec.inspectTime) + " น.</div>" +
+            "<div><strong>ทะเบียนรถ/รายการ:</strong> " + escapeHtml(rec.vehicle) + "</div>" +
+            "<div><strong>เลขไมล์:</strong> " + escapeHtml(rec.mileage || "-") + "</div>" +
+            "<div><strong>ประเภท:</strong> " + escapeHtml(rec.vehicleType) + "</div>" +
+            (rec.vehicleBrand ? "<div><strong>ยี่ห้อ:</strong> " + escapeHtml(rec.vehicleBrand) + "</div>" : "") +
+            "<div><strong>สรุปผลการตรวจ:</strong> " + escapeHtml(rec.summaryStatus) + "</div>" +
+            '<div class="full-width"><strong>รายการผิดปกติที่พบ:</strong> ' + escapeHtml(rec.abnormalDetails || "-") + "</div>" +
+          "</div>" +
+          '<div class="table-wrapper" style="margin-bottom:16px;">' +
+            '<table class="checklist-table">' +
+              "<thead><tr><th>รายการตรวจสอบ</th><th>ปกติ</th><th>ไม่ปกติ</th><th>รายละเอียด</th></tr></thead>" +
+              "<tbody>" + rowsHtml + "</tbody>" +
+            "</table>" +
+          "</div>" +
+          '<div id="modalDirectorSection" class="director-section ' + zoneBoxClass + '" style="margin-bottom:0;">' +
+            '<div class="director-header">' +
+              "<h3>ส่วนสำหรับผู้อำนวยการ (ตรวจสอบขั้นตอนสุดท้าย)</h3>" +
+              '<label class="check-label">' +
+                '<input type="checkbox" id="modalDirectorAck" ' + (rec.directorAcknowledged ? "checked" : "") + ">" +
+                "<span>รับทราบข้อมูลผลการตรวจเช็คเรียบร้อยแล้ว</span>" +
+              "</label>" +
+            "</div>" +
+            '<div class="director-grid">' +
+              '<div class="field-group">' +
+                '<label class="field-label" for="modalDirectorName">ลงชื่อผู้อำนวยการ / ผู้รับทราบ</label>' +
+                '<input type="text" id="modalDirectorName" value="' + escapeHtml(rec.directorName || "") + '" placeholder="ระบุชื่อผู้อำนวยการ">' +
+              "</div>" +
+              '<div class="field-group">' +
+                '<label class="field-label" for="modalDirectorDate">วันที่รับทราบ</label>' +
+                '<input type="date" id="modalDirectorDate" value="' + escapeHtml(rec.directorDate || "") + '">' +
+              "</div>" +
+              '<div class="field-group full-width">' +
+                '<label class="field-label" for="modalDirectorNote">ข้อสั่งการ / ความเห็นของผู้อำนวยการ</label>' +
+                '<input type="text" id="modalDirectorNote" value="' + escapeHtml(rec.directorNote || "") + '" placeholder="ระบุข้อสั่งการหรือความเห็นเพิ่มเติม (ถ้ามี)">' +
+              "</div>" +
+            "</div>" +
+            '<div class="form-actions" style="margin-top:16px;">' +
+              '<button type="button" id="modalEditRecordBtn" class="btn btn-secondary">แก้ไขรายการนี้</button>' +
+              '<button type="button" id="saveDirectorAckBtn" class="btn btn-primary">บันทึกการรับทราบของผู้อำนวยการ</button>' +
+            "</div>" +
+          "</div>";
+
+        detailModalBackdrop.classList.add("open");
+
+        const modalDirectorSection = document.getElementById("modalDirectorSection");
+        const modalAckEl = document.getElementById("modalDirectorAck");
+        const modalDateEl = document.getElementById("modalDirectorDate");
+        modalAckEl.addEventListener("change", function () {
+          modalDirectorSection.classList.toggle("zone-done-box", modalAckEl.checked);
+          modalDirectorSection.classList.toggle("zone-pending-box", !modalAckEl.checked);
+          if (modalAckEl.checked && !modalDateEl.value) {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, "0");
+            const dd = String(now.getDate()).padStart(2, "0");
+            modalDateEl.value = yyyy + "-" + mm + "-" + dd;
+          }
+        });
+
+        document.getElementById("modalEditRecordBtn").addEventListener("click", function () {
+          startEditRecord(rec.id);
+        });
+
+        document.getElementById("saveDirectorAckBtn").addEventListener("click", function () {
+          rec.directorAcknowledged = modalAckEl.checked;
+          rec.directorName = document.getElementById("modalDirectorName").value.trim();
+          rec.directorDate = modalDateEl.value;
+          rec.directorNote = document.getElementById("modalDirectorNote").value.trim();
+          rec.updatedAt = new Date().toISOString();
+
+          broadcastChange();
+          renderRecordsTable();
+          detailModalBackdrop.classList.remove("open");
+        });
+      }
+
+      // Open Read-Only Report Modal (for acknowledged records)
+      function openReportModal(recordId) {
+        const rec = records.find(function (r) { return r.id === recordId; });
+        if (!rec) return;
+
+        document.getElementById("modalTitle").textContent = "รายงานผลการตรวจเช็ครถยนต์และรถจักรยานยนต์ สคม.ระนอง";
+
+        const rowsHtml = buildChecklistRowsHtml(rec);
+
+        modalBodyContent.innerHTML =
+          '<div class="form-doc-header" style="margin-bottom:16px;">' +
+            "<h2>แบบตรวจเช็ครถยนต์และรถจักรยานยนต์ สคม.ระนอง</h2>" +
+            "<p>(สำหรับตรวจสอบความพร้อมก่อนใช้งานประจำสัปดาห์)</p>" +
+          "</div>" +
+          '<div class="meta-grid" style="margin-bottom:16px;">' +
+            "<div><strong>ผู้ตรวจ:</strong> " + escapeHtml(rec.inspector) + "</div>" +
+            "<div><strong>วันที่ตรวจ:</strong> " + escapeHtml(rec.inspectDate) + " เวลา " + escapeHtml(rec.inspectTime) + " น.</div>" +
+            "<div><strong>ทะเบียนรถ/รายการ:</strong> " + escapeHtml(rec.vehicle) + "</div>" +
+            "<div><strong>เลขไมล์:</strong> " + escapeHtml(rec.mileage || "-") + "</div>" +
+            "<div><strong>ประเภท:</strong> " + escapeHtml(rec.vehicleType) + "</div>" +
+            (rec.vehicleBrand ? "<div><strong>ยี่ห้อ:</strong> " + escapeHtml(rec.vehicleBrand) + "</div>" : "") +
+            "<div><strong>สรุปผลการตรวจ:</strong> " + escapeHtml(rec.summaryStatus) + "</div>" +
+            '<div class="full-width"><strong>รายการผิดปกติที่พบ:</strong> ' + escapeHtml(rec.abnormalDetails || "-") + "</div>" +
+          "</div>" +
+          '<div class="table-wrapper" style="margin-bottom:16px;">' +
+            '<table class="checklist-table">' +
+              "<thead><tr><th>รายการตรวจสอบ</th><th>ปกติ</th><th>ไม่ปกติ</th><th>รายละเอียด</th></tr></thead>" +
+              "<tbody>" + rowsHtml + "</tbody>" +
+            "</table>" +
+          "</div>" +
+          '<div class="director-section zone-done-box" style="margin-bottom:0;">' +
+            '<div class="director-header">' +
+              "<h3>ส่วนสำหรับผู้อำนวยการ (ตรวจสอบขั้นตอนสุดท้าย)</h3>" +
+              '<span class="status-pill pill-ready">✓ รับทราบข้อมูลผลการตรวจเช็คเรียบร้อยแล้ว</span>' +
+            "</div>" +
+            '<div class="director-grid">' +
+              "<div><strong>ลงชื่อผู้อำนวยการ / ผู้รับทราบ:</strong> " + escapeHtml(rec.directorName || "-") + "</div>" +
+              "<div><strong>วันที่รับทราบ:</strong> " + escapeHtml(rec.directorDate || "-") + "</div>" +
+              '<div class="field-group full-width" style="display:block;"><strong>ข้อสั่งการ / ความเห็นของผู้อำนวยการ:</strong> ' + escapeHtml(rec.directorNote || "-") + "</div>" +
+            "</div>" +
+          "</div>";
+
+        detailModalBackdrop.classList.add("open");
+      }
+
+      // Print Report for acknowledged records
+      function printReport(recordId) {
+        openReportModal(recordId);
+        setTimeout(function () {
+          window.print();
+        }, 150);
+      }
+
+      closeModalBtn.addEventListener("click", function () {
+        detailModalBackdrop.classList.remove("open");
+      });
+
+      detailModalBackdrop.addEventListener("click", function (e) {
+        if (e.target === detailModalBackdrop) {
+          detailModalBackdrop.classList.remove("open");
+        }
+      });
+
+      // Sync config panel events
+      toggleSyncConfigBtn.addEventListener("click", function () {
+        syncConfigPanel.classList.toggle("open");
+      });
+
+      saveSyncUrlBtn.addEventListener("click", function () {
+        const url = remoteSyncUrlInput.value.trim();
+        remoteSyncUrl = url;
+        try {
+          if (url) {
+            localStorage.setItem(REMOTE_URL_KEY, url);
+          } else {
+            localStorage.removeItem(REMOTE_URL_KEY);
+          }
+        } catch (e) {}
+
+        if (url) {
+          startRemotePolling();
+          pushToRemote();
+        } else {
+          if (pollTimer) clearInterval(pollTimer);
+          updateSyncIndicator("ok", "ซิงค์ข้อมูลอัตโนมัติพร้อมใช้งาน");
+        }
+        syncConfigPanel.classList.remove("open");
+      });
+
+      clearSyncUrlBtn.addEventListener("click", function () {
+        remoteSyncUrl = "";
+        remoteSyncUrlInput.value = "";
+        try {
+          localStorage.setItem(REMOTE_URL_KEY, "");
+        } catch (e) {}
+        if (pollTimer) clearInterval(pollTimer);
+        updateSyncIndicator("ok", "ใช้เฉพาะข้อมูลในเครื่อง");
+        syncConfigPanel.classList.remove("open");
+      });
+
+      // Initialize app
+      renderChecklistTable();
+      setDefaultDateTime();
+      loadLocalRecords();
+      renderRecordsTable();
+      initRealtimeSync();
+    })();
+  </script>
+</body>
+</html>
