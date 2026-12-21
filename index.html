@@ -206,42 +206,92 @@
     }
 
     .nav-tabs {
-      display: flex;
-      gap: var(--space-2);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
       margin-bottom: var(--space-6);
-      border-bottom: 2px solid var(--border);
-      flex-wrap: wrap;
+      border-bottom: none;
     }
 
     .tab-btn {
       font: inherit;
-      font-weight: 600;
-      font-size: 15px;
-      padding: 10px 20px;
-      border: none;
-      background: transparent;
-      color: var(--muted);
+      font-weight: 700;
+      font-size: 15.5px;
+      padding: 12px 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border-radius: 12px;
+      border: 1px solid #f0b6d5;
+      background: linear-gradient(180deg, #ffffff 0%, #fdf2f8 100%);
+      color: #831843;
       cursor: pointer;
-      border-bottom: 3px solid transparent;
-      margin-bottom: -2px;
-      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-      border-radius: 8px 8px 0 0;
+      margin-bottom: 0;
+      box-shadow:
+        0 4px 0 #dfa0c2,
+        0 6px 12px rgba(157, 23, 77, 0.10),
+        inset 0 1px 0 #ffffff;
+      transition:
+        transform 0.12s ease,
+        box-shadow 0.12s ease,
+        background 0.15s ease,
+        color 0.15s ease,
+        border-color 0.15s ease;
     }
 
     .tab-btn:hover {
-      color: var(--ink);
-      background: rgba(15, 76, 129, 0.05);
+      color: #6b1236;
+      background: linear-gradient(180deg, #ffffff 0%, #fce7f3 100%);
+      border-color: #e899c4;
+      transform: translateY(-1px);
+      box-shadow:
+        0 5px 0 #d68cb4,
+        0 8px 16px rgba(157, 23, 77, 0.14),
+        inset 0 1px 0 #ffffff;
+    }
+
+    .tab-btn:active {
+      transform: translateY(2px);
+      box-shadow:
+        0 2px 0 #dfa0c2,
+        0 3px 6px rgba(157, 23, 77, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
     }
 
     .tab-btn.active {
-      color: var(--brand);
-      border-bottom-color: var(--brand);
-      background: var(--surface);
+      color: #ffffff;
+      background: linear-gradient(180deg, #f5429f 0%, #eb288f 55%, #d41c7c 100%);
+      border-color: #b81468;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.16);
+      box-shadow:
+        0 4px 0 #9d174d,
+        0 7px 15px rgba(235, 40, 143, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    }
+
+    .tab-btn.active:hover {
+      color: #ffffff;
+      background: linear-gradient(180deg, #f752a8 0%, #ee3195 55%, #dc2183 100%);
+      border-color: #b81468;
+      transform: translateY(-1px);
+      box-shadow:
+        0 5px 0 #9d174d,
+        0 9px 18px rgba(235, 40, 143, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    }
+
+    .tab-btn.active:active {
+      transform: translateY(2px);
+      box-shadow:
+        0 2px 0 #9d174d,
+        0 3px 8px rgba(235, 40, 143, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
 
     .tab-btn:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
+      outline: 2px solid #eb288f;
+      outline-offset: 3px;
     }
 
     .view-section {
